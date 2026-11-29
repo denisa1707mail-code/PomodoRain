@@ -55,7 +55,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="@string/current_weather" />
+                    android:text="@string/temperature_placeholder" />
 
                 <TextView
                     android:id="@+id/tvCurrentWind"
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/wind" />
+                    android:text="@string/wind_placeholder" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -97,7 +97,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="@string/end_weather" />
+                    android:text="@string/temperature_placeholder"/>
 
                 <TextView
                     android:id="@+id/tvEndWind"
@@ -105,7 +105,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/wind" />
+                    tools:text="@string/wind_placeholder" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -115,7 +115,6 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            app:checkedButton="@id/btnDuration25"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvTimer"

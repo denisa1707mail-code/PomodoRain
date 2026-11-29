@@ -5,15 +5,12 @@
 
     <string name="city">Vladivostok</string>
     <string name="current_weather_title">Current weather</string>
-    <string name="current_weather" translatable="false">%.1f °C</string>
-    <string name="wind">Wind: %.1f</string>
-    <string name="duration_title">Session duration</string>
+    <string name="temperature" translatable="false">%.1f °C</string>
+    <string name="wind">Wind: %.1f m/s</string>
     <string name="duration_25">25 min</string>
     <string name="duration_50">50 min</string>
     <string name="duration_90">90 min</string>
-    <string name="confirm">Confirm</string>
     <string name="end_weather_title">Forecast for the end</string>
-    <string name="end_weather">End</string>
     <string name="remaining_placeholder">25:00</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
@@ -23,12 +20,12 @@
     <string name="session_duration_format">%d min</string>
     <string name="session_completed">Completed</string>
     <string name="session_stopped_early">Stopped earlier</string>
-    <string name="weather_unavailable">Weather unavailable</string>
-    <string name="weather_start">Start: %.1f</string>
-    <string name="weather_end">End: %.1f</string>
-    <string name="history_title">Session history</string>
-    <string name="weather_forecast_label">forecast</string>
-    <string name="unknown_error">Unknown error</string>
     <string name="error">Error</string>
-    <string name="loading">Loading...</string>
+    <string name="loading">Loading…</string>
+    <string name="weather_start">At beginning: %.1f °C</string>
+    <string name="weather_end">At end: %.1f °C</string>
+    <string name="history_weather_title">Weather:</string>
+    <string name="temperature_placeholder" translatable="false">-- °C</string>
+    <string name="wind_placeholder">Wind: — m/s</string>
+
 </resources>
