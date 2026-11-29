@@ -4,8 +4,8 @@
     <string name="history_menu">История</string>
     <string name="city">Владивосток</string>
     <string name="current_weather_title">Текущая погода</string>
-    <string name="current_weather">Сейчас</string>
-    <string name="wind">Ветер: --</string>
+
+    <string name="wind">Ветер: %.1f</string>
     <string name="duration_title">Длительность сессии</string>
     <string name="duration_25">25 мин</string>
     <string name="duration_50">50 мин</string>
@@ -22,8 +22,11 @@
     <string name="session_completed">Завершено</string>
     <string name="session_stopped_early">Остановлено раньше</string>
     <string name="weather_unavailable">Погода недоступна</string>
-    <string name="weather_start">Начало: %s</string>
-    <string name="weather_end">Конец: %s</string>
+    <string name="weather_start">Начало: %.1f</string>
+    <string name="weather_end">Конец: %.1f</string>
     <string name="weather_forecast_label">прогноз</string>
+    <string name="unknown_error">Неизвестная ошибка</string>
+    <string name="loading">Загрузка...</string>
+    <string name="error">Ошибка</string>
 
 </resources>

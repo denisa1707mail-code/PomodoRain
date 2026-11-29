@@ -79,7 +79,7 @@ class SessionAdapter :
             val context = binding.root.context
 
             return if (weather != null) {
-                context.getString(resId, weather.temperature.toString())
+                context.getString(resId, weather.temperature)
             } else {
                 context.getString(R.string.weather_unavailable)
             }

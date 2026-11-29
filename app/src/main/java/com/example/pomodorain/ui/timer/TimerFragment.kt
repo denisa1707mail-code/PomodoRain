@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -40,6 +42,7 @@ class TimerFragment : Fragment() {
         setupDurationToggle()
         setupButtons()
         observeState()
+        observeWeather()
     }
 
     private fun setupDurationToggle() {
@@ -78,6 +81,16 @@ class TimerFragment : Fragment() {
         }
     }
 
+    private fun observeWeather() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.currentWeatherState.collect {
+                    renderWeather(it)
+                }
+            }
+        }
+    }
+
     private fun render(state: TimerUiState) {
         with(binding) {
         tvTimer.text = formatTime(state.remainingSeconds)
@@ -86,6 +99,24 @@ class TimerFragment : Fragment() {
         btnStop.isEnabled = state.isRunning
 
         updateDurationButtons(state)
+        }
+    }
+
+    private fun renderWeather(state: CurrentWeatherUiState) {
+        when (state) {
+            is CurrentWeatherUiState.Loading -> {
+                binding.tvCurrentWeather.setText(R.string.loading)
+                binding.tvCurrentWind.text = ""
+            }
+            is CurrentWeatherUiState.Success -> {
+                val weather = state.weather
+                binding.tvCurrentWeather.text = getString(R.string.current_weather, weather.temperature)
+                binding.tvCurrentWind.text = "Ветер: ${weather.windSpeed} м/с"
+            }
+            is CurrentWeatherUiState.Error -> {
+                binding.tvCurrentWeather.setText(R.string.error)
+                binding.tvCurrentWind.isVisible = false
+            }
         }
     }
 

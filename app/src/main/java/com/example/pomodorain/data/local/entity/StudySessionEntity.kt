@@ -29,4 +29,4 @@ data class StudySessionEntity(
     val endWeatherFetchedAtMillis: Long?,
 
     val endWeatherIsForecast: Boolean?,
-    )
+)

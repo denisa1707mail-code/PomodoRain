@@ -5,8 +5,8 @@
 
     <string name="city">Vladivostok</string>
     <string name="current_weather_title">Current weather</string>
-    <string name="current_weather">Current</string>
-    <string name="wind">Wind: --</string>
+    <string name="current_weather" translatable="false">%.1f °C</string>
+    <string name="wind">Wind: %.1f</string>
     <string name="duration_title">Session duration</string>
     <string name="duration_25">25 min</string>
     <string name="duration_50">50 min</string>
@@ -24,8 +24,11 @@
     <string name="session_completed">Completed</string>
     <string name="session_stopped_early">Stopped earlier</string>
     <string name="weather_unavailable">Weather unavailable</string>
-    <string name="weather_start">Start: %s</string>
-    <string name="weather_end">End: %s</string>
+    <string name="weather_start">Start: %.1f</string>
+    <string name="weather_end">End: %.1f</string>
     <string name="history_title">Session history</string>
     <string name="weather_forecast_label">forecast</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="error">Error</string>
+    <string name="loading">Loading...</string>
 </resources>
