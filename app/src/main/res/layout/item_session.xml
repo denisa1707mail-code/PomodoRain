@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -75,11 +74,16 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <TextView
-                android:id="@+id/tvStartWeather"
                 style="@style/TextAppearance.PomodoRain.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/history_weather_title" />
 
+            <TextView
+                android:id="@+id/tvStartWeather"
+                style="@style/TextAppearance.PomodoRain.Bottom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="@string/weather_start" />
 
             <TextView

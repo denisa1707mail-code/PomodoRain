@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
-import androidx.core.view.isVisible
+import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -13,26 +13,30 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
+import com.example.pomodorain.domain.model.WeatherSnapshot
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import okhttp3.internal.concurrent.formatDuration
-import org.apache.http.params.HttpConnectionParams
+import java.util.Locale
 
 @AndroidEntryPoint
 class TimerFragment : Fragment() {
 
     private var _binding: FragmentTimerBinding? = null
     private val binding: FragmentTimerBinding
-        get() = _binding ?: throw IllegalStateException("FragmentTimerBinding for TimerFragment must not be null")
+        get() = requireNotNull(_binding) {
+            "FragmentTimerBinding for TimerFragment must not be null"
+        }
 
     private val viewModel: TimerViewModel by viewModels()
+
+    private var isMbProgramChecked = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentTimerBinding.inflate(inflater, container,  false)
+        _binding = FragmentTimerBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -41,15 +45,12 @@ class TimerFragment : Fragment() {
 
         setupDurationToggle()
         setupButtons()
-        observeState()
-        observeWeather()
+        observeViewModel()
     }
 
     private fun setupDurationToggle() {
-        binding.tgDuration.check(R.id.btnDuration25)
-
-        binding.tgDuration.addOnButtonCheckedListener { group, btnId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        binding.tgDuration.addOnButtonCheckedListener { _, btnId, isChecked ->
+            if (!isChecked || isMbProgramChecked) return@addOnButtonCheckedListener
 
             val index = when (btnId) {
                 R.id.btnDuration25 -> 0
@@ -62,74 +63,105 @@ class TimerFragment : Fragment() {
     }
 
     private fun setupButtons() {
-        binding.btnStart.setOnClickListener {
-            viewModel.onStart()
-        }
-
-        binding.btnStop.setOnClickListener {
-            viewModel.onStop()
-        }
+        binding.btnStart.setOnClickListener { viewModel.onStart() }
+        binding.btnStop.setOnClickListener { viewModel.onStop() }
     }
 
-    private fun observeState() {
+    private fun observeViewModel() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect {
-                    render(it)
-                }
-            }
-        }
-    }
-
-    private fun observeWeather() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.currentWeatherState.collect {
-                    renderWeather(it)
-                }
+                launch { viewModel.uiState.collect(::render) }
+                launch { viewModel.currentWeatherState.collect(::renderCurrentWeather) }
+                launch { viewModel.endWeatherState.collect(::renderEndWeather) }
             }
         }
     }
 
     private fun render(state: TimerUiState) {
         with(binding) {
-        tvTimer.text = formatTime(state.remainingSeconds)
+            tvTimer.text = formatTime(state.remainingSeconds)
 
-        btnStart.isEnabled = !state.isRunning
-        btnStop.isEnabled = state.isRunning
+            btnStart.isEnabled = !state.isRunning
+            btnStop.isEnabled = state.isRunning
 
-        updateDurationButtons(state)
+            updateDurationButtons(state)
         }
     }
 
-    private fun renderWeather(state: CurrentWeatherUiState) {
-        when (state) {
-            is CurrentWeatherUiState.Loading -> {
-                binding.tvCurrentWeather.setText(R.string.loading)
-                binding.tvCurrentWind.text = ""
-            }
-            is CurrentWeatherUiState.Success -> {
-                val weather = state.weather
-                binding.tvCurrentWeather.text = getString(R.string.current_weather, weather.temperature)
-                binding.tvCurrentWind.text = "Ветер: ${weather.windSpeed} м/с"
-            }
-            is CurrentWeatherUiState.Error -> {
-                binding.tvCurrentWeather.setText(R.string.error)
-                binding.tvCurrentWind.isVisible = false
+    private fun renderCurrentWeather(state: CurrentWeatherUiState) {
+        with(binding) {
+            when (state) {
+                is CurrentWeatherUiState.Loading ->
+                    renderWeatherPlaceholder(tvCurrentWeather, tvCurrentWind, R.string.loading)
+
+                is CurrentWeatherUiState.Success ->
+                    renderWeatherSuccess(tvCurrentWeather, tvCurrentWind, state.weather)
+
+                is CurrentWeatherUiState.Error ->
+                    renderWeatherPlaceholder(tvCurrentWeather, tvCurrentWind, R.string.error)
             }
         }
+    }
+
+    private fun renderEndWeather(state: EndWeatherUiState) {
+        with(binding) {
+            when (state) {
+                is EndWeatherUiState.Idle ->
+                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.temperature_placeholder)
+
+                is EndWeatherUiState.Loading ->
+                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.loading)
+
+                is EndWeatherUiState.Success ->
+                    renderWeatherSuccess(tvEndWeather, tvEndWind, state.weather)
+
+                is EndWeatherUiState.Error ->
+                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.error)
+            }
+        }
+    }
+
+    private fun renderWeatherSuccess(
+        tempView: TextView,
+        windView: TextView,
+        weather: WeatherSnapshot,
+    ) {
+        tempView.text = getString(R.string.temperature, weather.temperature)
+        windView.text = getString(R.string.wind, weather.windSpeed)
+    }
+
+    private fun renderWeatherPlaceholder(
+        tempView: TextView,
+        windView: TextView,
+        @StringRes titleResId: Int,
+    ) {
+        tempView.setText(titleResId)
+        windView.text = getString(R.string.wind_placeholder)
     }
 
     private fun formatTime(secondsAmount: Int): String {
         val minutes = secondsAmount / 60
         val seconds = secondsAmount % 60
-        return String.format("%02d:%02d", minutes, seconds)
+        return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
     private fun updateDurationButtons(state: TimerUiState) {
         val isEnabled = !state.isRunning
 
+        val targetButton = when (state.selectedDurationMinutes) {
+            25 -> R.id.btnDuration25
+            50 -> R.id.btnDuration50
+            90 -> R.id.btnDuration90
+            else -> View.NO_ID
+        }
+
         with(binding) {
+            if (targetButton != View.NO_ID && tgDuration.checkedButtonId != targetButton) {
+                isMbProgramChecked = true
+                tgDuration.check(targetButton)
+                isMbProgramChecked = false
+            }
+
             btnDuration25.isEnabled = isEnabled
             btnDuration50.isEnabled = isEnabled
             btnDuration90.isEnabled = isEnabled

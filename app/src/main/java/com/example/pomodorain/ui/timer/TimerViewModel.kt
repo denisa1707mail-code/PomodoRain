@@ -24,15 +24,13 @@ class TimerViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TimerUiState())
     val uiState = _uiState.asStateFlow()
 
-    private var timerJob: Job? = null
-
     val currentWeatherState: StateFlow<CurrentWeatherUiState> = flow {
         emit(CurrentWeatherUiState.Loading)
         val result = weatherRepository.getCurrentWeather()
 
         val state = result.fold(
             onSuccess = { weather -> CurrentWeatherUiState.Success(weather) },
-            onFailure = { exception -> CurrentWeatherUiState.Error(exception.message.orEmpty()) },
+            onFailure = { _ -> CurrentWeatherUiState.Error },
         )
         emit(state)
     }.stateIn(
@@ -41,11 +39,22 @@ class TimerViewModel @Inject constructor(
         initialValue = CurrentWeatherUiState.Loading,
     )
 
+    private val _endWeatherState = MutableStateFlow<EndWeatherUiState>(EndWeatherUiState.Idle)
+    val endWeatherState: StateFlow<EndWeatherUiState> = _endWeatherState.asStateFlow()
+
+    private var timerJob: Job? = null
+    private var endWeatherJob: Job? = null
+
     fun onDurationSelected(index: Int) {
+        if (_uiState.value.isRunning) return
         val newDuration = DURATIONS_MINUTES.getOrNull(index) ?: return
 
         timerJob?.cancel()
         timerJob = null
+
+        endWeatherJob?.cancel()
+        endWeatherJob = null
+        _endWeatherState.value = EndWeatherUiState.Idle
 
         _uiState.update {
             it.copy(
@@ -61,7 +70,7 @@ class TimerViewModel @Inject constructor(
         val currentState = _uiState.value
         if (currentState.isRunning) return
 
-        val seconds = if (currentState.remainingSeconds > 0) {
+        val remainingSeconds = if (currentState.remainingSeconds > 0) {
             currentState.remainingSeconds
         } else {
             currentState.selectedDurationMinutes * SECONDS_IN_MINUTE
@@ -71,10 +80,15 @@ class TimerViewModel @Inject constructor(
             it.copy(
                 isRunning = true,
                 isFinished = false,
-                remainingSeconds = seconds,
+                remainingSeconds = remainingSeconds,
             )
         }
 
+        initTimer()
+        loadEndWeather(remainingSeconds)
+    }
+
+    private fun initTimer() {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (_uiState.value.remainingSeconds > 0) {
@@ -88,6 +102,21 @@ class TimerViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isRunning = false, isFinished = true)
             }
+        }
+    }
+
+    private fun loadEndWeather(remainingSeconds: Int) {
+        endWeatherJob?.cancel()
+        endWeatherJob = viewModelScope.launch {
+            _endWeatherState.value = EndWeatherUiState.Loading
+
+            val endTime = System.currentTimeMillis() + remainingSeconds * ONE_SECOND_TICK_MILLIS
+            val result = weatherRepository.getForecast(endTime)
+
+            _endWeatherState.value = result.fold(
+                onSuccess = { weather -> EndWeatherUiState.Success(weather) },
+                onFailure = { _ -> EndWeatherUiState.Error }
+            )
         }
     }
 

@@ -81,7 +81,7 @@ class SessionAdapter :
             return if (weather != null) {
                 context.getString(resId, weather.temperature)
             } else {
-                context.getString(R.string.weather_unavailable)
+                context.getString(R.string.temperature_placeholder)
             }
         }
 
