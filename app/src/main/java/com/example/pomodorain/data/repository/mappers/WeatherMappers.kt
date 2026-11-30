@@ -29,7 +29,7 @@ fun HourlyForecastDto.findClosestToTime(
     latitude: Double,
     longitude: Double,
     targetTimeMillis: Long,
-): WeatherSnapshot? {
+): WeatherSnapshot {
     val index = findClosestHour(time, targetTimeMillis)
 
     val temperature = temperature.getOrNull(index)

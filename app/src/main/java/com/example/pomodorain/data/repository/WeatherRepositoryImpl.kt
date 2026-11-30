@@ -5,10 +5,10 @@ import com.example.pomodorain.data.repository.mappers.findClosestToTime
 import com.example.pomodorain.data.repository.mappers.toDomain
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.domain.repository.WeatherRepository
-import com.google.android.material.resources.CancelableFontCallback
+import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
-class WeatherRepositoryImpl(
+class WeatherRepositoryImpl @Inject constructor(
     private val api: OpenMeteoApi
 ) : WeatherRepository {
 

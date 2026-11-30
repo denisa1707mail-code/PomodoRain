@@ -7,8 +7,9 @@ import com.example.pomodorain.domain.model.StudySession
 import com.example.pomodorain.domain.repository.SessionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class SessionRepositoryImp(
+class SessionRepositoryImp @Inject constructor(
     private val dao: StudySessionDao
 ) : SessionRepository {
 
