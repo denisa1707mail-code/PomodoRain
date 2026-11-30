@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class TimerViewModel @Inject constructor(
@@ -106,16 +107,15 @@ class TimerViewModel @Inject constructor(
                 val initialRemainingMillis = _uiState.value.remainingSeconds * ONE_SECOND_TICK_MILLIS
                 val endTimeElapsedRealtime = timeProvider.elapsedRealtime() + initialRemainingMillis
 
-                var remainingMillis = endTimeElapsedRealtime - timeProvider.elapsedRealtime()
-
-                while (remainingMillis  > 0L) {
-                    remainingMillis = endTimeElapsedRealtime - timeProvider.elapsedRealtime()
+                while (true) {
+                    val remainingMillis = endTimeElapsedRealtime - timeProvider.elapsedRealtime()
                     if (remainingMillis <= 0L) {
                         _uiState.update { it.copy(remainingSeconds = 0) }
                         break
                     }
 
-                    val remainingSeconds = ((remainingMillis + 999L) / ONE_SECOND_TICK_MILLIS).toInt()
+                    val remainingSeconds =
+                        ((remainingMillis + 999L) / ONE_SECOND_TICK_MILLIS).toInt()
 
                     _uiState.update { state ->
                         if (state.remainingSeconds != remainingSeconds) {
@@ -129,7 +129,7 @@ class TimerViewModel @Inject constructor(
                         if (it == 0L) ONE_SECOND_TICK_MILLIS else it
                     }.coerceAtMost(200L)
 
-                    delay(delayMillis)
+                    delay(delayMillis.milliseconds)
                 }
             }
 

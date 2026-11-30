@@ -6,23 +6,21 @@ import com.example.pomodorain.data.repository.SessionRepositoryImp
 import com.example.pomodorain.data.repository.WeatherRepositoryImpl
 import com.example.pomodorain.domain.repository.SessionRepository
 import com.example.pomodorain.domain.repository.WeatherRepository
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object RepositoryModule {
+interface RepositoryModule {
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideSessionRepository(dao: StudySessionDao): SessionRepository =
-        SessionRepositoryImp(dao)
+    fun provideSessionRepository(impl: SessionRepositoryImp): SessionRepository
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideWeatherRepository(api: OpenMeteoApi): WeatherRepository =
-        WeatherRepositoryImpl(api)
+    fun provideWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
 }
