@@ -40,7 +40,6 @@ class HistoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
-        setupTestButton()
         observeState()
     }
 
@@ -48,13 +47,6 @@ class HistoryFragment : Fragment() {
         binding.rvSessions.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = this@HistoryFragment.adapter
-        }
-    }
-
-    // TODO: убрать после добавления сохранения сессий
-    private fun setupTestButton() {
-        binding.btnTestButton.setOnClickListener {
-            viewModel.addTestSession()
         }
     }
 

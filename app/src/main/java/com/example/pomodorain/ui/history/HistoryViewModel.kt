@@ -31,19 +31,4 @@ class HistoryViewModel @Inject constructor(
             SharingStarted.WhileSubscribed(5000),
             HistoryUiState.Loading
         )
-
-    // TODO: Заменить после добвления функционала сохранения сессий
-    fun addTestSession() {
-        viewModelScope.launch {
-            val testSession = StudySession(
-                startedAtMillis = System.currentTimeMillis(),
-                durationSeconds =  25 * 60,
-                isCompleted = true,
-                startWeather = null,
-                endWeather = null
-            )
-            repository.saveSession(testSession)
-        }
-    }
-
 }

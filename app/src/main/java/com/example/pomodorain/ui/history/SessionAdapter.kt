@@ -3,6 +3,7 @@ package com.example.pomodorain.ui.history
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -10,6 +11,7 @@ import com.example.pomodorain.R
 import com.example.pomodorain.databinding.ItemSessionBinding
 import com.example.pomodorain.domain.model.StudySession
 import com.example.pomodorain.domain.model.WeatherSnapshot
+import com.example.pomodorain.ui.common.toFormattedDuration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -45,14 +47,17 @@ class SessionAdapter :
         fun bind(session: StudySession) {
             with(binding) {
                 tvSessionDate.text = formatDate(session.startedAtMillis)
-                tvSessionDuration.text = formatDuration(session.durationSeconds)
+                tvSessionDuration.text = session.durationSeconds.toFormattedDuration()
 
-                tvSessionStatus.setText(
-                    if (session.isCompleted) {
-                        R.string.session_completed
-                    } else {
-                        R.string.session_stopped_early
-                    }
+                val (statusTextRes, statusColorRes) = if (session.isCompleted) {
+                    R.string.session_completed to R.color.session_completed
+                } else {
+                    R.string.session_stopped to R.color.session_stopped
+                }
+
+                tvSessionStatus.setText(statusTextRes)
+                tvSessionStatus.setTextColor(
+                    ContextCompat.getColor(root.context, statusColorRes)
                 )
 
                 tvStartWeather.text = formatWeather(R.string.weather_start, session.startWeather)
@@ -61,15 +66,11 @@ class SessionAdapter :
         }
 
         private fun formatDate(millis: Long): String {
+            val dateFormatter = DateTimeFormatter.ofPattern(DATE_PATTERN, Locale.getDefault())
+
             return Instant.ofEpochMilli(millis)
                 .atZone(ZoneId.systemDefault())
                 .format(dateFormatter)
-        }
-
-        private fun formatDuration(seconds: Int): String {
-            val minutes = seconds / 60
-            return binding.root.context
-                .getString(R.string.session_duration_format, minutes)
         }
 
         private fun formatWeather(
@@ -86,10 +87,7 @@ class SessionAdapter :
         }
 
         companion object {
-            private val dateFormatter = DateTimeFormatter.ofPattern(
-                "dd.MM.yyyy HH:mm",
-                Locale.getDefault()
-            )
+            private const val DATE_PATTERN = "dd.MM.yyyy HH:mm"
         }
     }
 

@@ -5,4 +5,6 @@
 
     <color name="background_light">#FFF5F7FA</color>
 
+    <color name="session_completed">#2E7D32</color>
+    <color name="session_stopped">#EF6C00</color>
 </resources>

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -14,9 +15,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
 import com.example.pomodorain.domain.model.WeatherSnapshot
+import com.example.pomodorain.ui.common.toFormattedDuration
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 @AndroidEntryPoint
 class TimerFragment : Fragment() {
@@ -65,6 +66,7 @@ class TimerFragment : Fragment() {
     private fun setupButtons() {
         binding.btnStart.setOnClickListener { viewModel.onStart() }
         binding.btnStop.setOnClickListener { viewModel.onStop() }
+        binding.btnSave.setOnClickListener { viewModel.onSave() }
     }
 
     private fun observeViewModel() {
@@ -79,9 +81,13 @@ class TimerFragment : Fragment() {
 
     private fun render(state: TimerUiState) {
         with(binding) {
-            tvTimer.text = formatTime(state.remainingSeconds)
+            tvTimer.text = state.remainingSeconds.toFormattedDuration()
 
             btnStart.isEnabled = !state.isRunning
+            btnStart.setText(if (state.isPaused) R.string.resume else R.string.start)
+
+            btnSave.isVisible = state.isPaused
+            btnStop.isVisible = !state.isPaused
             btnStop.isEnabled = state.isRunning
 
             updateDurationButtons(state)
@@ -139,12 +145,6 @@ class TimerFragment : Fragment() {
         windView.text = getString(R.string.wind_placeholder)
     }
 
-    private fun formatTime(secondsAmount: Int): String {
-        val minutes = secondsAmount / 60
-        val seconds = secondsAmount % 60
-        return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
-    }
-
     private fun updateDurationButtons(state: TimerUiState) {
         val isEnabled = !state.isRunning
 
@@ -172,5 +172,4 @@ class TimerFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-
 }

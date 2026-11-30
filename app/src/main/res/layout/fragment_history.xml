@@ -28,12 +28,4 @@
 
     </LinearLayout>
 
-<!--    TODO: удалить кнопку после дабвления функционала сохранения сессий-->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnTestButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal|bottom"
-        android:text="test_btn"/>
-
 </FrameLayout>
