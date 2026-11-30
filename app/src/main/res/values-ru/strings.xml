@@ -1,10 +1,8 @@
 <resources>
-
     <string name="timer_menu">Таймер</string>
     <string name="history_menu">История</string>
     <string name="city">Владивосток</string>
     <string name="current_weather_title">Текущая погода</string>
-
     <string name="wind">Ветер: %.1f м/с</string>
     <string name="duration_25">25 мин</string>
     <string name="duration_50">50 мин</string>
@@ -14,16 +12,15 @@
     <string name="start">Старт</string>
     <string name="stop">Стоп</string>
     <string name="empty_history">Пока нет сохранённых сессий</string>
-    <string name="session_duration_format">%d мин</string>
+    <string name="session_duration_format">%02d:%02d</string>
     <string name="session_completed">Завершено</string>
-    <string name="session_stopped_early">Остановлено раньше</string>
-
+    <string name="session_stopped">Остановлено</string>
     <string name="loading">Загрузка…</string>
     <string name="error">Ошибка</string>
     <string name="weather_start">В нале: %.1f °C</string>
     <string name="weather_end">В конце: %.1f °C</string>
     <string name="history_weather_title">Погода:</string>
     <string name="wind_placeholder">Ветер: — м/с</string>
-
-
+    <string name="save_session">Сохранить</string>
+    <string name="resume">Продолжить</string>
 </resources>
