@@ -4,27 +4,42 @@
     <string name="history_menu">History</string>
     <string name="city">Vladivostok</string>
     <string name="current_weather_title">Current weather</string>
-    <string name="temperature" translatable="false">%.1f °C</string>
-    <string name="wind">Wind: %.1f m/s</string>
+    <string name="temperature" translatable="false">%1$.1f °C, %2$s</string>
+    <string name="wind_format">Wind: %.1f m/s</string>
     <string name="duration_25">25 min</string>
     <string name="duration_50">50 min</string>
     <string name="duration_90">90 min</string>
     <string name="end_weather_title">Forecast for the end</string>
-    <string name="remaining_placeholder">25:00</string>
+    <string name="timer_format" translatable="false">%02d:%02d</string>
+    <string name="timer_placeholder" translatable="false">--:--</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="empty_history">No saved sessions yet</string>
     <string name="session_date_time" translatable="false">01.01.1999, 00:00</string>
-    <string name="session_duration_format">%02d:%02d</string>
+    <string name="session_duration_title">Duration:</string>
+    <string name="session_duration_format" translatable="false">%02d:%02d</string>
     <string name="session_completed">Completed</string>
     <string name="session_stopped">Stopped</string>
     <string name="error">Error</string>
     <string name="loading">Loading…</string>
-    <string name="weather_start">At beginning: %.1f °C</string>
-    <string name="weather_end">At end: %.1f °C</string>
+    <string name="weather_start">At beginning:</string>
+    <string name="weather_end">At end:</string>
     <string name="history_weather_title">Weather:</string>
     <string name="temperature_placeholder" translatable="false">-- °C</string>
     <string name="wind_placeholder">Wind: — m/s</string>
     <string name="save_session">Save</string>
     <string name="resume">Continue</string>
+
+    <string name="weather_clear">Clear sky</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_overcast">Overcast</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_freezing_rain">Freezing rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_rain_showers">Rain showers</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="weather_unknown">Unknown</string>
+
 </resources>

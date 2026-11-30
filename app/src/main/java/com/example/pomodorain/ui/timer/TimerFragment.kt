@@ -16,6 +16,7 @@ import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.ui.common.toFormattedDuration
+import com.example.pomodorain.ui.common.toWeatherDescription
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -81,7 +82,10 @@ class TimerFragment : Fragment() {
 
     private fun render(state: TimerUiState) {
         with(binding) {
-            tvTimer.text = state.remainingSeconds.toFormattedDuration()
+            tvTimer.text = state.remainingSeconds.toFormattedDuration(
+                requireContext(),
+                R.string.timer_format,
+            )
 
             btnStart.isEnabled = !state.isRunning
             btnStart.setText(if (state.isPaused) R.string.resume else R.string.start)
@@ -113,7 +117,11 @@ class TimerFragment : Fragment() {
         with(binding) {
             when (state) {
                 is EndWeatherUiState.Idle ->
-                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.temperature_placeholder)
+                    renderWeatherPlaceholder(
+                        tvEndWeather,
+                        tvEndWind,
+                        R.string.temperature_placeholder
+                    )
 
                 is EndWeatherUiState.Loading ->
                     renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.loading)
@@ -132,8 +140,10 @@ class TimerFragment : Fragment() {
         windView: TextView,
         weather: WeatherSnapshot,
     ) {
-        tempView.text = getString(R.string.temperature, weather.temperature)
-        windView.text = getString(R.string.wind, weather.windSpeed)
+        val textWeather = getString(weather.weatherCode.toWeatherDescription())
+
+        tempView.text = getString(R.string.temperature, weather.temperature, textWeather)
+        windView.text = getString(R.string.wind_format, weather.windSpeed)
     }
 
     private fun renderWeatherPlaceholder(
