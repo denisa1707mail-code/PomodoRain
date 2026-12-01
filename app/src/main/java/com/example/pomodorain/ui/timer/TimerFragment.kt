@@ -15,7 +15,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
 import com.example.pomodorain.domain.model.WeatherSnapshot
+import com.example.pomodorain.domain.util.WeatherErrorType
 import com.example.pomodorain.ui.common.toFormattedDuration
+import com.example.pomodorain.ui.common.toMessageRes
+import com.example.pomodorain.ui.common.toWeatherDescription
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -81,7 +84,10 @@ class TimerFragment : Fragment() {
 
     private fun render(state: TimerUiState) {
         with(binding) {
-            tvTimer.text = state.remainingSeconds.toFormattedDuration()
+            tvTimer.text = state.remainingSeconds.toFormattedDuration(
+                requireContext(),
+                R.string.timer_format,
+            )
 
             btnStart.isEnabled = !state.isRunning
             btnStart.setText(if (state.isPaused) R.string.resume else R.string.start)
@@ -97,14 +103,20 @@ class TimerFragment : Fragment() {
     private fun renderCurrentWeather(state: CurrentWeatherUiState) {
         with(binding) {
             when (state) {
-                is CurrentWeatherUiState.Loading ->
+                is CurrentWeatherUiState.Loading -> {
+                    crdCurrentWeather.setOnClickListener(null)
                     renderWeatherPlaceholder(tvCurrentWeather, tvCurrentWind, R.string.loading)
+                }
 
-                is CurrentWeatherUiState.Success ->
+                is CurrentWeatherUiState.Success -> {
+                    crdCurrentWeather.setOnClickListener(null)
                     renderWeatherSuccess(tvCurrentWeather, tvCurrentWind, state.weather)
+                }
 
-                is CurrentWeatherUiState.Error ->
-                    renderWeatherPlaceholder(tvCurrentWeather, tvCurrentWind, R.string.error)
+                is CurrentWeatherUiState.Error -> {
+                    renderWeatherError(tvCurrentWeather, tvCurrentWind, state.errorType)
+                    crdCurrentWeather.setOnClickListener { viewModel.retryLoadCurrentWeather() }
+                }
             }
         }
     }
@@ -112,17 +124,25 @@ class TimerFragment : Fragment() {
     private fun renderEndWeather(state: EndWeatherUiState) {
         with(binding) {
             when (state) {
-                is EndWeatherUiState.Idle ->
+                is EndWeatherUiState.Idle -> {
+                    crdEndWeather.setOnClickListener(null)
                     renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.temperature_placeholder)
+                }
 
-                is EndWeatherUiState.Loading ->
+                is EndWeatherUiState.Loading -> {
+                    crdEndWeather.setOnClickListener(null)
                     renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.loading)
+                }
 
-                is EndWeatherUiState.Success ->
+                is EndWeatherUiState.Success -> {
+                    crdEndWeather.setOnClickListener(null)
                     renderWeatherSuccess(tvEndWeather, tvEndWind, state.weather)
+                }
 
-                is EndWeatherUiState.Error ->
-                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.error)
+                is EndWeatherUiState.Error -> {
+                    renderWeatherError(tvEndWeather, tvEndWind, state.errorType)
+                    crdEndWeather.setOnClickListener { viewModel.retryLoadEndWeather() }
+                }
             }
         }
     }
@@ -132,8 +152,10 @@ class TimerFragment : Fragment() {
         windView: TextView,
         weather: WeatherSnapshot,
     ) {
-        tempView.text = getString(R.string.temperature, weather.temperature)
-        windView.text = getString(R.string.wind, weather.windSpeed)
+        val textWeather = getString(weather.weatherCode.toWeatherDescription())
+
+        tempView.text = getString(R.string.temperature, weather.temperature, textWeather)
+        windView.text = getString(R.string.wind_format, weather.windSpeed)
     }
 
     private fun renderWeatherPlaceholder(
@@ -143,6 +165,15 @@ class TimerFragment : Fragment() {
     ) {
         tempView.setText(titleResId)
         windView.text = getString(R.string.wind_placeholder)
+    }
+
+    private fun renderWeatherError(
+        tempView: TextView,
+        windView: TextView,
+        errorType: WeatherErrorType,
+    ) {
+        tempView.setText(errorType.toMessageRes())
+        windView.setText(R.string.tap_to_retry)
     }
 
     private fun updateDurationButtons(state: TimerUiState) {

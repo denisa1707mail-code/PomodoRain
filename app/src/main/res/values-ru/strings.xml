@@ -3,24 +3,44 @@
     <string name="history_menu">История</string>
     <string name="city">Владивосток</string>
     <string name="current_weather_title">Текущая погода</string>
-    <string name="wind">Ветер: %.1f м/с</string>
+    <string name="wind_format">Ветер: %.1f м/с</string>
     <string name="duration_25">25 мин</string>
     <string name="duration_50">50 мин</string>
     <string name="duration_90">90 мин</string>
     <string name="end_weather_title">Прогноз на конец</string>
-    <string name="remaining_placeholder">00:00</string>
+
     <string name="start">Старт</string>
     <string name="stop">Стоп</string>
     <string name="empty_history">Пока нет сохранённых сессий</string>
-    <string name="session_duration_format">%02d:%02d</string>
+
+    <string name="session_duration_title">Продолжительность:</string>
     <string name="session_completed">Завершено</string>
     <string name="session_stopped">Остановлено</string>
     <string name="loading">Загрузка…</string>
     <string name="error">Ошибка</string>
-    <string name="weather_start">В нале: %.1f °C</string>
-    <string name="weather_end">В конце: %.1f °C</string>
+    <string name="weather_start">В начале:</string>
+    <string name="weather_end">В конце:</string>
     <string name="history_weather_title">Погода:</string>
     <string name="wind_placeholder">Ветер: — м/с</string>
     <string name="save_session">Сохранить</string>
     <string name="resume">Продолжить</string>
+
+    <string name="weather_clear">Ясно</string>
+    <string name="weather_partly_cloudy">Переменная облачность</string>
+    <string name="weather_overcast">Пасмурно</string>
+    <string name="weather_fog">Туман</string>
+    <string name="weather_drizzle">Морось</string>
+    <string name="weather_rain">Дождь</string>
+    <string name="weather_freezing_rain">Ледяной дождь</string>
+    <string name="weather_snow">Снег</string>
+    <string name="weather_rain_showers">Ливень</string>
+    <string name="weather_thunderstorm">Гроза</string>
+    <string name="error_no_internet">Нет соединения</string>
+    <string name="error_timeout">Время ожидания вышло</string>
+    <string name="error_server">Ошибка сервера</string>
+    <string name="error_unknown">Ошибка загрузки</string>
+    <string name="retry">Повторить</string>
+    <string name="tap_to_retry">Нажмите для повтора</string>
+    <string name="weather_error">Ошибка</string>
+    <string name="weather_load_error">Не удалось загрузить погоду</string>
 </resources>

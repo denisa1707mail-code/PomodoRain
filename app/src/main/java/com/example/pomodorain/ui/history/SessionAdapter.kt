@@ -12,6 +12,7 @@ import com.example.pomodorain.databinding.ItemSessionBinding
 import com.example.pomodorain.domain.model.StudySession
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.ui.common.toFormattedDuration
+import com.example.pomodorain.ui.common.toWeatherDescription
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -47,7 +48,10 @@ class SessionAdapter :
         fun bind(session: StudySession) {
             with(binding) {
                 tvSessionDate.text = formatDate(session.startedAtMillis)
-                tvSessionDuration.text = session.durationSeconds.toFormattedDuration()
+                tvSessionDuration.text = session.durationSeconds.toFormattedDuration(
+                    root.context,
+                    R.string.session_duration_format,
+                )
 
                 val (statusTextRes, statusColorRes) = if (session.isCompleted) {
                     R.string.session_completed to R.color.session_completed
@@ -56,12 +60,10 @@ class SessionAdapter :
                 }
 
                 tvSessionStatus.setText(statusTextRes)
-                tvSessionStatus.setTextColor(
-                    ContextCompat.getColor(root.context, statusColorRes)
-                )
+                tvSessionStatus.setTextColor(ContextCompat.getColor(root.context, statusColorRes))
 
-                tvStartWeather.text = formatWeather(R.string.weather_start, session.startWeather)
-                tvEndWeather.text = formatWeather(R.string.weather_end, session.endWeather)
+                tvStartWeather.text = formatWeather(R.string.temperature, session.startWeather)
+                tvEndWeather.text = formatWeather(R.string.temperature, session.endWeather)
             }
         }
 
@@ -80,7 +82,8 @@ class SessionAdapter :
             val context = binding.root.context
 
             return if (weather != null) {
-                context.getString(resId, weather.temperature)
+                val textWeather = context.getString(weather.weatherCode.toWeatherDescription())
+                context.getString(resId, weather.temperature, textWeather)
             } else {
                 context.getString(R.string.temperature_placeholder)
             }

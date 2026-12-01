@@ -1,12 +1,16 @@
 package com.example.pomodorain.ui.common
 
-import java.util.Locale
+import android.content.Context
+import androidx.annotation.StringRes
 
 private const val SECONDS_IN_MINUTE = 60
 
-fun Int.toFormattedDuration(): String {
+fun Int.toFormattedDuration(
+    context: Context,
+    @StringRes formatResId: Int,
+): String {
     val safeSeconds = this.coerceAtLeast(0)
     val minutes = safeSeconds / SECONDS_IN_MINUTE
     val seconds = safeSeconds % SECONDS_IN_MINUTE
-    return String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+    return context.getString(formatResId, minutes, seconds)
 }
