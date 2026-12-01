@@ -6,15 +6,19 @@ import com.example.pomodorain.domain.model.StudySession
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.domain.repository.SessionRepository
 import com.example.pomodorain.domain.repository.WeatherRepository
-import com.example.pomodorain.domain.util.TimeProvider
+import com.example.pomodorain.ui.common.TimeProvider
+import com.example.pomodorain.ui.common.toWeatherErrorType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,7 +35,30 @@ class TimerViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TimerUiState())
     val uiState = _uiState.asStateFlow()
 
-    val currentWeatherState: StateFlow<CurrentWeatherUiState> = flow {
+    private val retryTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    @OptIn
+    val currentWeatherState: StateFlow<CurrentWeatherUiState> = retryTrigger
+        .onStart { emit(Unit) }
+        .flatMapLatest {
+            flow {
+                emit(CurrentWeatherUiState.Loading)
+                val result = weatherRepository.getCurrentWeather()
+
+                val state = result.fold(
+                    onSuccess = { weather -> CurrentWeatherUiState.Success(weather) },
+                    onFailure = { exception -> CurrentWeatherUiState.Error(exception.toWeatherErrorType()) },
+                )
+                emit(state)
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            initialValue = CurrentWeatherUiState.Loading,
+        )
+
+
+    /*val currentWeatherState: StateFlow<CurrentWeatherUiState> = flow {
         emit(CurrentWeatherUiState.Loading)
         val result = weatherRepository.getCurrentWeather()
 
@@ -44,7 +71,7 @@ class TimerViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = CurrentWeatherUiState.Loading,
-    )
+    )*/
 
     private val _endWeatherState = MutableStateFlow<EndWeatherUiState>(EndWeatherUiState.Idle)
     val endWeatherState: StateFlow<EndWeatherUiState> = _endWeatherState.asStateFlow()
@@ -79,7 +106,8 @@ class TimerViewModel @Inject constructor(
 
         if (!currentState.isPaused) {
             sessionStartedAtMillis = timeProvider.currentTimeMillis()
-            startWeatherSnapshot = (currentWeatherState.value as? CurrentWeatherUiState.Success)?.weather
+            startWeatherSnapshot =
+                (currentWeatherState.value as? CurrentWeatherUiState.Success)?.weather
         }
 
         val remainingSeconds = if (currentState.remainingSeconds > 0) {
@@ -104,7 +132,8 @@ class TimerViewModel @Inject constructor(
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (_uiState.value.remainingSeconds > 0) {
-                val initialRemainingMillis = _uiState.value.remainingSeconds * ONE_SECOND_TICK_MILLIS
+                val initialRemainingMillis =
+                    _uiState.value.remainingSeconds * ONE_SECOND_TICK_MILLIS
                 val endTimeElapsedRealtime = timeProvider.elapsedRealtime() + initialRemainingMillis
 
                 while (true) {
@@ -137,17 +166,30 @@ class TimerViewModel @Inject constructor(
         }
     }
 
+    fun retryLoadCurrentWeather() {
+        retryTrigger.tryEmit(Unit)
+    }
+
+    fun retryLoadEndWeather() {
+        val remainingSeconds = _uiState.value.remainingSeconds
+        
+        if (_uiState.value.isRunning && remainingSeconds > 0) {
+            loadEndWeather(remainingSeconds)
+        }
+    }
+
     private fun loadEndWeather(remainingSeconds: Int) {
         endWeatherJob?.cancel()
         endWeatherJob = viewModelScope.launch {
             _endWeatherState.value = EndWeatherUiState.Loading
 
-            val endTime = timeProvider.currentTimeMillis() + remainingSeconds * ONE_SECOND_TICK_MILLIS
+            val endTime =
+                timeProvider.currentTimeMillis() + remainingSeconds * ONE_SECOND_TICK_MILLIS
             val result = weatherRepository.getForecast(endTime)
 
             _endWeatherState.value = result.fold(
                 onSuccess = { weather -> EndWeatherUiState.Success(weather) },
-                onFailure = { _ -> EndWeatherUiState.Error }
+                onFailure = { exception -> EndWeatherUiState.Error(exception.toWeatherErrorType()) },
             )
         }
     }

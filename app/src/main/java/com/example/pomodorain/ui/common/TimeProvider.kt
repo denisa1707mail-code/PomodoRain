@@ -1,4 +1,4 @@
-package com.example.pomodorain.domain.util
+package com.example.pomodorain.ui.common
 
 import android.os.SystemClock
 import javax.inject.Inject

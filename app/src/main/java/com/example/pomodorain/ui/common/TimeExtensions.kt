@@ -2,7 +2,6 @@ package com.example.pomodorain.ui.common
 
 import android.content.Context
 import androidx.annotation.StringRes
-import java.util.Locale
 
 private const val SECONDS_IN_MINUTE = 60
 

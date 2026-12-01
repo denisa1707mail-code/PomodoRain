@@ -40,6 +40,12 @@
     <string name="weather_snow">Snow</string>
     <string name="weather_rain_showers">Rain showers</string>
     <string name="weather_thunderstorm">Thunderstorm</string>
-    <string name="weather_unknown">Unknown</string>
-
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_timeout">Request timed out</string>
+    <string name="error_server">Server error</string>
+    <string name="error_unknown">Loading error</string>
+    <string name="tap_to_retry">Tap to retry</string>
+    <string name="weather_error">Error</string>
+    <string name="retry">Retry</string>
+    <string name="weather_load_error">Failed to load weather</string>
 </resources>
