@@ -17,7 +17,8 @@
             android:layout_height="wrap_content"
             android:text="@string/city"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="20dp"/>
 
         <LinearLayout
             android:id="@+id/llWeatherCards"
