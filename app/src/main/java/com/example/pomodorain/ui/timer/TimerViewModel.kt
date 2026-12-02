@@ -66,20 +66,20 @@ class TimerViewModel @Inject constructor(
     private var sessionStartedAtMillis: Long = 0L
     private var startWeatherSnapshot: WeatherSnapshot? = null
 
-    fun onDurationSelected(index: Int) {
+    fun onDurationSelected(durationMinutes: Int) {
         if (_uiState.value.isRunning) return
-        val newDuration = DURATIONS_MINUTES.getOrNull(index) ?: return
+        if (durationMinutes !in TimerUiState.ALLOWED_DURATIONS_MINUTES) return
 
-        if (newDuration == _uiState.value.selectedDurationMinutes && !_uiState.value.isPaused) return
+        if (durationMinutes == _uiState.value.selectedDurationMinutes && !_uiState.value.isPaused) return
 
         resetJobsAndSessionData()
 
         _uiState.update {
             it.copy(
-                selectedDurationMinutes = newDuration,
+                selectedDurationMinutes = durationMinutes,
                 isRunning = false,
                 isPaused = false,
-                remainingSeconds = newDuration * SECONDS_IN_MINUTE,
+                remainingSeconds = durationMinutes * TimerUiState.SECONDS_IN_MINUTE,
             )
         }
     }
