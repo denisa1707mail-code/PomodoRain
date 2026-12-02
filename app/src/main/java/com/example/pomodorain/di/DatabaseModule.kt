@@ -15,15 +15,16 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
+    private const val DATABASE_NAME = "pomodorain_database"
+
     @Provides
     @Singleton
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
-        return Room.databaseBuilder(
+    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
+        Room.databaseBuilder(
             context,
             AppDatabase::class.java,
-            "pomodorain_database"
+            DATABASE_NAME,
         ).build()
-    }
 
     @Provides
     fun provideStudySessionDao(database: AppDatabase): StudySessionDao =

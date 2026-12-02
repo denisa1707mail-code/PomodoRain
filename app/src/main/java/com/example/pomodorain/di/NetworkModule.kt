@@ -1,5 +1,6 @@
 package com.example.pomodorain.di
 
+import com.example.pomodorain.BuildConfig
 import com.example.pomodorain.data.remote.api.OpenMeteoApi
 import dagger.Module
 import dagger.Provides
@@ -19,6 +20,8 @@ import javax.inject.Singleton
 object NetworkModule {
 
     private const val BASE_URL = "https://api.open-meteo.com/"
+    private const val CONTENT_TYPE_JSON = "application/json"
+    private const val NETWORK_TIMEOUT_SECONDS = 30L
 
     @Provides
     @Singleton
@@ -28,36 +31,36 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+    fun provideLoggingInterceptor(): HttpLoggingInterceptor =
+        HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         }
-    }
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(loggingInterceptor: HttpLoggingInterceptor): OkHttpClient {
-        return OkHttpClient.Builder()
+    fun provideOkHttpClient(loggingInterceptor: HttpLoggingInterceptor): OkHttpClient =
+        OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()
-    }
 
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient, json: Json): Retrofit {
-        val contentType = "application/json".toMediaType()
-        return Retrofit.Builder()
+    fun provideRetrofit(okHttpClient: OkHttpClient, json: Json): Retrofit =
+        Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory(contentType))
+            .addConverterFactory(json.asConverterFactory(CONTENT_TYPE_JSON.toMediaType()))
             .build()
-    }
 
     @Provides
     @Singleton
-    fun provideOpenMeteoApi(retrofit: Retrofit): OpenMeteoApi {
-        return retrofit.create(OpenMeteoApi::class.java)
-    }
+    fun provideOpenMeteoApi(retrofit: Retrofit): OpenMeteoApi =
+        retrofit.create(OpenMeteoApi::class.java)
 }
