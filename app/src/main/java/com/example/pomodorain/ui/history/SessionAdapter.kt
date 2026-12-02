@@ -2,7 +2,6 @@ package com.example.pomodorain.ui.history
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -28,9 +27,8 @@ class SessionAdapter :
         val binding = ItemSessionBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false
+            false,
         )
-
         return SessionViewHolder(binding)
     }
 
@@ -42,7 +40,7 @@ class SessionAdapter :
     }
 
     class SessionViewHolder(
-        private val binding: ItemSessionBinding
+        private val binding: ItemSessionBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(session: StudySession) {
@@ -62,35 +60,32 @@ class SessionAdapter :
                 tvSessionStatus.setText(statusTextRes)
                 tvSessionStatus.setTextColor(ContextCompat.getColor(root.context, statusColorRes))
 
-                tvStartWeather.text = formatWeather(R.string.temperature, session.startWeather)
-                tvEndWeather.text = formatWeather(R.string.temperature, session.endWeather)
+                tvStartWeather.text = formatWeather(session.startWeather)
+                tvEndWeather.text = formatWeather(session.endWeather)
             }
         }
 
-        private fun formatDate(millis: Long): String {
-            val dateFormatter = DateTimeFormatter.ofPattern(DATE_PATTERN, Locale.getDefault())
-
-            return Instant.ofEpochMilli(millis)
+        private fun formatDate(millis: Long): String =
+            Instant.ofEpochMilli(millis)
                 .atZone(ZoneId.systemDefault())
-                .format(dateFormatter)
-        }
+                .format(DATE_FORMATTER)
 
-        private fun formatWeather(
-            @StringRes resId: Int,
-            weather: WeatherSnapshot?,
-        ): String {
+        private fun formatWeather(weather: WeatherSnapshot?): String {
             val context = binding.root.context
 
             return if (weather != null) {
-                val textWeather = context.getString(weather.weatherCode.toWeatherDescription())
-                context.getString(resId, weather.temperature, textWeather)
+                val weatherDescription =
+                    context.getString(weather.weatherCode.toWeatherDescription())
+                context.getString(R.string.temperature, weather.temperature, weatherDescription)
             } else {
                 context.getString(R.string.temperature_placeholder)
             }
         }
 
-        companion object {
-            private const val DATE_PATTERN = "dd.MM.yyyy HH:mm"
+        private companion object {
+            const val DATE_PATTERN = "dd.MM.yyyy HH:mm"
+            val DATE_FORMATTER: DateTimeFormatter =
+                DateTimeFormatter.ofPattern(DATE_PATTERN, Locale.getDefault())
         }
     }
 
@@ -102,4 +97,3 @@ class SessionAdapter :
             oldItem == newItem
     }
 }
-
