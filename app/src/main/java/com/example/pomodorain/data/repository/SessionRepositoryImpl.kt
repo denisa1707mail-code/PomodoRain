@@ -10,14 +10,13 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class SessionRepositoryImpl @Inject constructor(
-    private val dao: StudySessionDao
+    private val dao: StudySessionDao,
 ) : SessionRepository {
 
-    override fun observeSessions(): Flow<List<StudySession>> {
-        return dao.observeAll().map { entities ->
+    override fun observeSessions(): Flow<List<StudySession>> =
+        dao.observeAll().map { entities ->
             entities.map { it.toDomain() }
         }
-    }
 
     override suspend fun saveSession(session: StudySession) {
         dao.insert(session.toEntity())

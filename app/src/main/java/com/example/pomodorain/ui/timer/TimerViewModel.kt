@@ -2,12 +2,13 @@ package com.example.pomodorain.ui.timer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.pomodorain.data.repository.mappers.toWeatherErrorType
 import com.example.pomodorain.domain.common.TimeProvider
+import com.example.pomodorain.domain.common.WeatherErrorType
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.domain.repository.WeatherRepository
 import com.example.pomodorain.domain.usecase.RunCountdownUseCase
 import com.example.pomodorain.domain.usecase.SaveStudySessionUseCase
+import com.example.pomodorain.domain.util.WeatherException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,7 +48,11 @@ class TimerViewModel @Inject constructor(
 
                 val state = result.fold(
                     onSuccess = { weather -> CurrentWeatherUiState.Success(weather) },
-                    onFailure = { exception -> CurrentWeatherUiState.Error(exception.toWeatherErrorType()) },
+                    onFailure = { exception ->
+                        CurrentWeatherUiState.Error(
+                            (exception as? WeatherException)?.errorType ?: WeatherErrorType.UNKNOWN
+                        )
+                    },
                 )
                 emit(state)
             }
@@ -146,7 +151,11 @@ class TimerViewModel @Inject constructor(
 
             _endWeatherState.value = result.fold(
                 onSuccess = { weather -> EndWeatherUiState.Success(weather) },
-                onFailure = { exception -> EndWeatherUiState.Error(exception.toWeatherErrorType()) },
+                onFailure = { exception ->
+                    EndWeatherUiState.Error(
+                        (exception as? WeatherException)?.errorType ?: WeatherErrorType.UNKNOWN
+                    )
+                },
             )
         }
     }
