@@ -6,5 +6,4 @@ import kotlinx.coroutines.flow.Flow
 interface SessionRepository {
     fun observeSessions(): Flow<List<StudySession>>
     suspend fun saveSession(session: StudySession)
-    suspend fun getSessionId(id: Long): StudySession?
 }

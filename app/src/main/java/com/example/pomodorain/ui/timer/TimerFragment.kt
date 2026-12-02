@@ -15,7 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
 import com.example.pomodorain.domain.model.WeatherSnapshot
-import com.example.pomodorain.domain.util.WeatherErrorType
+import com.example.pomodorain.domain.common.WeatherErrorType
 import com.example.pomodorain.ui.common.applyStatusBarPadding
 import com.example.pomodorain.ui.common.toFormattedDuration
 import com.example.pomodorain.ui.common.toMessageRes

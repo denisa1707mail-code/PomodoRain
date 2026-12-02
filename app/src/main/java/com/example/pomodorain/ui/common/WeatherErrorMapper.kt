@@ -2,7 +2,7 @@ package com.example.pomodorain.ui.common
 
 import androidx.annotation.StringRes
 import com.example.pomodorain.R
-import com.example.pomodorain.domain.util.WeatherErrorType
+import com.example.pomodorain.domain.common.WeatherErrorType
 
 @StringRes
 fun WeatherErrorType.toMessageRes(): Int = when (this) {

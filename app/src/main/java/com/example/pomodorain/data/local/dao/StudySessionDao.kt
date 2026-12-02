@@ -14,7 +14,4 @@ interface StudySessionDao {
 
     @Query("SELECT * FROM study_sessions ORDER BY startedAtMillis DESC")
     fun observeAll(): Flow<List<StudySessionEntity>>
-
-    @Query("SELECT * FROM study_sessions WHERE id = :id")
-    suspend fun getById(id: Long): StudySessionEntity?
 }

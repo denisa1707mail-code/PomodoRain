@@ -3,7 +3,7 @@ package com.example.pomodorain.data.repository.mappers
 import com.example.pomodorain.data.remote.dto.CurrentWeatherDto
 import com.example.pomodorain.data.remote.dto.HourlyForecastDto
 import com.example.pomodorain.domain.model.WeatherSnapshot
-import com.example.pomodorain.domain.util.WeatherErrorType
+import com.example.pomodorain.domain.common.WeatherErrorType
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException

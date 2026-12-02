@@ -1,4 +1,4 @@
-package com.example.pomodorain.domain.util
+package com.example.pomodorain.domain.common
 
 enum class WeatherErrorType {
     NO_INTERNET,

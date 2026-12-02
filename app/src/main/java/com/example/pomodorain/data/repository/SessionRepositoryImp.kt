@@ -22,8 +22,4 @@ class SessionRepositoryImp @Inject constructor(
     override suspend fun saveSession(session: StudySession) {
         dao.insert(session.toEntity())
     }
-
-    override suspend fun getSessionId(id: Long): StudySession? {
-        return dao.getById(id)?.toDomain()
-    }
 }
