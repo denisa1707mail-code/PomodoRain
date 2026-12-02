@@ -18,8 +18,8 @@ data class CurrentWeatherDto(
     val temperature: Double,
 
     @SerialName("windspeed")
-    val windspeed: Double,
+    val windSpeed: Double,
 
     @SerialName("weathercode")
-    val weathercode: Int,
+    val weatherCode: Int,
 )

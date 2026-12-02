@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -11,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pomodorain.databinding.FragmentHistoryBinding
+import com.example.pomodorain.ui.common.applyStatusBarPadding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -25,12 +27,12 @@ class HistoryFragment : Fragment() {
 
     private val viewModel: HistoryViewModel by viewModels()
 
-    private val adapter by lazy { SessionAdapter() }
+    private val sessionAdapter = SessionAdapter()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         _binding = FragmentHistoryBinding.inflate(inflater, container, false)
         return binding.root
@@ -39,6 +41,8 @@ class HistoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.rvSessions.applyStatusBarPadding()
+
         setupRecyclerView()
         observeState()
     }
@@ -46,38 +50,45 @@ class HistoryFragment : Fragment() {
     private fun setupRecyclerView() {
         binding.rvSessions.apply {
             layoutManager = LinearLayoutManager(requireContext())
-            adapter = this@HistoryFragment.adapter
+            adapter = sessionAdapter
         }
     }
 
     private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect {
-                    render(it)
-                }
+                viewModel.uiState.collect(::render)
             }
         }
     }
 
     private fun render(state: HistoryUiState) {
-        when (state) {
-            is HistoryUiState.Loading,
-            is HistoryUiState.Empty,
-            is HistoryUiState.Error -> {
-                binding.llEmptyHistory.visibility = View.VISIBLE
-            }
-            is HistoryUiState.Success -> {
-                binding.llEmptyHistory.visibility = View.GONE
-                adapter.submitList(state.sessions)
+        with(binding) {
+            when (state) {
+                is HistoryUiState.Loading -> {
+                    llEmptyHistory.isVisible = false
+                    rvSessions.isVisible = false
+                }
+
+                is HistoryUiState.Empty,
+                is HistoryUiState.Error -> {
+                    llEmptyHistory.isVisible = true
+                    rvSessions.isVisible = false
+                    sessionAdapter.submitList(emptyList())
+                }
+
+                is HistoryUiState.Success -> {
+                    llEmptyHistory.isVisible = false
+                    rvSessions.isVisible = true
+                    sessionAdapter.submitList(state.sessions)
+                }
             }
         }
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         binding.rvSessions.adapter = null
+        super.onDestroyView()
         _binding = null
     }
-
 }

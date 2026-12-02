@@ -2,12 +2,13 @@ package com.example.pomodorain.ui.timer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pomodorain.domain.common.TimeProvider
+import com.example.pomodorain.domain.common.WeatherErrorType
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.domain.repository.WeatherRepository
 import com.example.pomodorain.domain.usecase.RunCountdownUseCase
 import com.example.pomodorain.domain.usecase.SaveStudySessionUseCase
-import com.example.pomodorain.ui.common.TimeProvider
-import com.example.pomodorain.ui.common.toWeatherErrorType
+import com.example.pomodorain.domain.util.WeatherException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -47,7 +48,11 @@ class TimerViewModel @Inject constructor(
 
                 val state = result.fold(
                     onSuccess = { weather -> CurrentWeatherUiState.Success(weather) },
-                    onFailure = { exception -> CurrentWeatherUiState.Error(exception.toWeatherErrorType()) },
+                    onFailure = { exception ->
+                        CurrentWeatherUiState.Error(
+                            (exception as? WeatherException)?.errorType ?: WeatherErrorType.UNKNOWN
+                        )
+                    },
                 )
                 emit(state)
             }
@@ -66,20 +71,20 @@ class TimerViewModel @Inject constructor(
     private var sessionStartedAtMillis: Long = 0L
     private var startWeatherSnapshot: WeatherSnapshot? = null
 
-    fun onDurationSelected(index: Int) {
+    fun onDurationSelected(durationMinutes: Int) {
         if (_uiState.value.isRunning) return
-        val newDuration = DURATIONS_MINUTES.getOrNull(index) ?: return
+        if (durationMinutes !in TimerUiState.ALLOWED_DURATIONS_MINUTES) return
 
-        if (newDuration == _uiState.value.selectedDurationMinutes && !_uiState.value.isPaused) return
+        if (durationMinutes == _uiState.value.selectedDurationMinutes && !_uiState.value.isPaused) return
 
         resetJobsAndSessionData()
 
         _uiState.update {
             it.copy(
-                selectedDurationMinutes = newDuration,
+                selectedDurationMinutes = durationMinutes,
                 isRunning = false,
                 isPaused = false,
-                remainingSeconds = newDuration * SECONDS_IN_MINUTE,
+                remainingSeconds = durationMinutes * TimerUiState.SECONDS_IN_MINUTE,
             )
         }
     }
@@ -146,7 +151,11 @@ class TimerViewModel @Inject constructor(
 
             _endWeatherState.value = result.fold(
                 onSuccess = { weather -> EndWeatherUiState.Success(weather) },
-                onFailure = { exception -> EndWeatherUiState.Error(exception.toWeatherErrorType()) },
+                onFailure = { exception ->
+                    EndWeatherUiState.Error(
+                        (exception as? WeatherException)?.errorType ?: WeatherErrorType.UNKNOWN
+                    )
+                },
             )
         }
     }

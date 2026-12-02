@@ -15,5 +15,5 @@ fun Int.toWeatherDescription(): Int = when (this) {
     71, 73, 75, 77, 85, 86 -> R.string.weather_snow
     80, 81, 82 -> R.string.weather_rain_showers
     95, 96, 99 -> R.string.weather_thunderstorm
-    else -> R.string.error_unknown
+    else -> R.string.weather_unknown
 }

@@ -15,7 +15,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.pomodorain.R
 import com.example.pomodorain.databinding.FragmentTimerBinding
 import com.example.pomodorain.domain.model.WeatherSnapshot
-import com.example.pomodorain.domain.util.WeatherErrorType
+import com.example.pomodorain.domain.common.WeatherErrorType
+import com.example.pomodorain.ui.common.applyStatusBarPadding
 import com.example.pomodorain.ui.common.toFormattedDuration
 import com.example.pomodorain.ui.common.toMessageRes
 import com.example.pomodorain.ui.common.toWeatherDescription
@@ -33,7 +34,7 @@ class TimerFragment : Fragment() {
 
     private val viewModel: TimerViewModel by viewModels()
 
-    private var isMbProgramChecked = false
+    private var isProgrammaticCheck = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,6 +48,8 @@ class TimerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.root.applyStatusBarPadding()
+
         setupDurationToggle()
         setupButtons()
         observeViewModel()
@@ -54,15 +57,15 @@ class TimerFragment : Fragment() {
 
     private fun setupDurationToggle() {
         binding.tgDuration.addOnButtonCheckedListener { _, btnId, isChecked ->
-            if (!isChecked || isMbProgramChecked) return@addOnButtonCheckedListener
+            if (!isChecked || isProgrammaticCheck) return@addOnButtonCheckedListener
 
-            val index = when (btnId) {
-                R.id.btnDuration25 -> 0
-                R.id.btnDuration50 -> 1
-                R.id.btnDuration90 -> 2
+            val durationMinutes = when (btnId) {
+                R.id.btnDuration25 -> TimerUiState.DURATION_SHORT_MINUTES
+                R.id.btnDuration50 -> TimerUiState.DURATION_MEDIUM_MINUTES
+                R.id.btnDuration90 -> TimerUiState.DURATION_LONG_MINUTES
                 else -> return@addOnButtonCheckedListener
             }
-            viewModel.onDurationSelected(index)
+            viewModel.onDurationSelected(durationMinutes)
         }
     }
 
@@ -102,14 +105,14 @@ class TimerFragment : Fragment() {
 
     private fun renderCurrentWeather(state: CurrentWeatherUiState) {
         with(binding) {
+            crdCurrentWeather.setOnClickListener(null)
+
             when (state) {
                 is CurrentWeatherUiState.Loading -> {
-                    crdCurrentWeather.setOnClickListener(null)
                     renderWeatherPlaceholder(tvCurrentWeather, tvCurrentWind, R.string.loading)
                 }
 
                 is CurrentWeatherUiState.Success -> {
-                    crdCurrentWeather.setOnClickListener(null)
                     renderWeatherSuccess(tvCurrentWeather, tvCurrentWind, state.weather)
                 }
 
@@ -123,19 +126,22 @@ class TimerFragment : Fragment() {
 
     private fun renderEndWeather(state: EndWeatherUiState) {
         with(binding) {
+            crdEndWeather.setOnClickListener(null)
+
             when (state) {
                 is EndWeatherUiState.Idle -> {
-                    crdEndWeather.setOnClickListener(null)
-                    renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.temperature_placeholder)
+                    renderWeatherPlaceholder(
+                        tvEndWeather,
+                        tvEndWind,
+                        R.string.temperature_placeholder,
+                    )
                 }
 
                 is EndWeatherUiState.Loading -> {
-                    crdEndWeather.setOnClickListener(null)
                     renderWeatherPlaceholder(tvEndWeather, tvEndWind, R.string.loading)
                 }
 
                 is EndWeatherUiState.Success -> {
-                    crdEndWeather.setOnClickListener(null)
                     renderWeatherSuccess(tvEndWeather, tvEndWind, state.weather)
                 }
 
@@ -152,9 +158,8 @@ class TimerFragment : Fragment() {
         windView: TextView,
         weather: WeatherSnapshot,
     ) {
-        val textWeather = getString(weather.weatherCode.toWeatherDescription())
-
-        tempView.text = getString(R.string.temperature, weather.temperature, textWeather)
+        val weatherDescription = getString(weather.weatherCode.toWeatherDescription())
+        tempView.text = getString(R.string.temperature, weather.temperature, weatherDescription)
         windView.text = getString(R.string.wind_format, weather.windSpeed)
     }
 
@@ -180,17 +185,20 @@ class TimerFragment : Fragment() {
         val isEnabled = !state.isRunning
 
         val targetButton = when (state.selectedDurationMinutes) {
-            25 -> R.id.btnDuration25
-            50 -> R.id.btnDuration50
-            90 -> R.id.btnDuration90
+            TimerUiState.DURATION_SHORT_MINUTES -> R.id.btnDuration25
+            TimerUiState.DURATION_MEDIUM_MINUTES -> R.id.btnDuration50
+            TimerUiState.DURATION_LONG_MINUTES -> R.id.btnDuration90
             else -> View.NO_ID
         }
 
         with(binding) {
             if (targetButton != View.NO_ID && tgDuration.checkedButtonId != targetButton) {
-                isMbProgramChecked = true
-                tgDuration.check(targetButton)
-                isMbProgramChecked = false
+                try {
+                    isProgrammaticCheck = true
+                    tgDuration.check(targetButton)
+                } finally {
+                    isProgrammaticCheck = false
+                }
             }
 
             btnDuration25.isEnabled = isEnabled

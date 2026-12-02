@@ -7,7 +7,7 @@ import com.example.pomodorain.data.local.entity.StudySessionEntity
 
 @Database(
     entities = [StudySessionEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

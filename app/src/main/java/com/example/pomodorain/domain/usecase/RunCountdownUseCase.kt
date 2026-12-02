@@ -1,6 +1,6 @@
 package com.example.pomodorain.domain.usecase
 
-import com.example.pomodorain.ui.common.TimeProvider
+import com.example.pomodorain.domain.common.TimeProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

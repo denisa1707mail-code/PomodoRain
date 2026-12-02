@@ -30,6 +30,7 @@
     <string name="save_session">Save</string>
     <string name="resume">Continue</string>
 
+    <string name="weather_unknown">Unknown</string>
     <string name="weather_clear">Clear sky</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
     <string name="weather_overcast">Overcast</string>
@@ -48,4 +49,5 @@
     <string name="weather_error">Error</string>
     <string name="retry">Retry</string>
     <string name="weather_load_error">Failed to load weather</string>
+
 </resources>
