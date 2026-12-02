@@ -68,7 +68,7 @@ class TimerFragment : Fragment() {
 
     private fun setupButtons() {
         binding.btnStart.setOnClickListener { viewModel.onStart() }
-        binding.btnStop.setOnClickListener { viewModel.onStop() }
+        binding.btnStop.setOnClickListener { viewModel.onPause() }
         binding.btnSave.setOnClickListener { viewModel.onSave() }
     }
 
