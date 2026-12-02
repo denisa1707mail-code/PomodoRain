@@ -1,12 +1,8 @@
-package com.example.pomodorain.ui.common
+package com.example.pomodorain.data.common
 
 import android.os.SystemClock
+import com.example.pomodorain.domain.common.TimeProvider
 import javax.inject.Inject
-
-interface TimeProvider {
-    fun currentTimeMillis(): Long
-    fun elapsedRealtime(): Long
-}
 
 class AndroidTimeProvider @Inject constructor() : TimeProvider {
     override fun currentTimeMillis(): Long = System.currentTimeMillis()

@@ -2,12 +2,12 @@ package com.example.pomodorain.ui.timer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pomodorain.data.repository.mappers.toWeatherErrorType
+import com.example.pomodorain.domain.common.TimeProvider
 import com.example.pomodorain.domain.model.WeatherSnapshot
 import com.example.pomodorain.domain.repository.WeatherRepository
 import com.example.pomodorain.domain.usecase.RunCountdownUseCase
 import com.example.pomodorain.domain.usecase.SaveStudySessionUseCase
-import com.example.pomodorain.ui.common.TimeProvider
-import com.example.pomodorain.ui.common.toWeatherErrorType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job

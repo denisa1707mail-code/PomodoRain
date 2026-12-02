@@ -3,6 +3,11 @@ package com.example.pomodorain.data.repository.mappers
 import com.example.pomodorain.data.remote.dto.CurrentWeatherDto
 import com.example.pomodorain.data.remote.dto.HourlyForecastDto
 import com.example.pomodorain.domain.model.WeatherSnapshot
+import com.example.pomodorain.domain.util.WeatherErrorType
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.math.abs
@@ -22,6 +27,14 @@ fun CurrentWeatherDto.toDomain(
         fetchedAtMillis = System.currentTimeMillis(),
         isForecast = false
     )
+}
+
+fun Throwable.toWeatherErrorType(): WeatherErrorType = when (this) {
+    is UnknownHostException -> WeatherErrorType.NO_INTERNET
+    is SocketTimeoutException -> WeatherErrorType.TIMEOUT
+    is IOException -> WeatherErrorType.NO_INTERNET
+    is HttpException -> WeatherErrorType.SERVER_ERROR
+    else -> WeatherErrorType.UNKNOWN
 }
 
 fun HourlyForecastDto.findClosestToTime(

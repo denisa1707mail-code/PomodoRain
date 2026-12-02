@@ -1,7 +1,7 @@
 package com.example.pomodorain.di
 
-import com.example.pomodorain.ui.common.AndroidTimeProvider
-import com.example.pomodorain.ui.common.TimeProvider
+import com.example.pomodorain.data.common.AndroidTimeProvider
+import com.example.pomodorain.domain.common.TimeProvider
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

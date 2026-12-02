@@ -25,6 +25,7 @@
     <string name="save_session">Сохранить</string>
     <string name="resume">Продолжить</string>
 
+    <string name="weather_unknown">Неизвестно</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_partly_cloudy">Переменная облачность</string>
     <string name="weather_overcast">Пасмурно</string>
