@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pomodorain.databinding.FragmentHistoryBinding
+import com.example.pomodorain.ui.common.applyStatusBarPadding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -33,6 +34,9 @@ class HistoryFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHistoryBinding.inflate(inflater, container, false)
+
+        binding.rvSessions.applyStatusBarPadding()
+
         return binding.root
     }
 
@@ -67,6 +71,7 @@ class HistoryFragment : Fragment() {
             is HistoryUiState.Error -> {
                 binding.llEmptyHistory.visibility = View.VISIBLE
             }
+
             is HistoryUiState.Success -> {
                 binding.llEmptyHistory.visibility = View.GONE
                 adapter.submitList(state.sessions)

@@ -17,8 +17,7 @@
             android:layout_height="wrap_content"
             android:text="@string/city"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginTop="20dp"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <LinearLayout
             android:id="@+id/llWeatherCards"
@@ -157,7 +156,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/llWeatherCards"
-            tools:text="@string/timer_placeholder"/>
+            tools:text="@string/timer_placeholder" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStart"
