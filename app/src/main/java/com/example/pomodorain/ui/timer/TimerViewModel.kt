@@ -2,15 +2,15 @@ package com.example.pomodorain.ui.timer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.pomodorain.domain.model.StudySession
 import com.example.pomodorain.domain.model.WeatherSnapshot
-import com.example.pomodorain.domain.repository.SessionRepository
 import com.example.pomodorain.domain.repository.WeatherRepository
+import com.example.pomodorain.domain.usecase.RunCountdownUseCase
+import com.example.pomodorain.domain.usecase.SaveStudySessionUseCase
 import com.example.pomodorain.ui.common.TimeProvider
 import com.example.pomodorain.ui.common.toWeatherErrorType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,21 +23,21 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class TimerViewModel @Inject constructor(
     private val weatherRepository: WeatherRepository,
-    private val sessionRepository: SessionRepository,
+    private val runCountdownUseCase: RunCountdownUseCase,
+    private val saveStudySessionUseCase: SaveStudySessionUseCase,
     private val timeProvider: TimeProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TimerUiState())
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<TimerUiState> = _uiState.asStateFlow()
 
     private val retryTrigger = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    @OptIn
+    @OptIn(ExperimentalCoroutinesApi::class)
     val currentWeatherState: StateFlow<CurrentWeatherUiState> = retryTrigger
         .onStart { emit(Unit) }
         .flatMapLatest {
@@ -56,22 +56,6 @@ class TimerViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = CurrentWeatherUiState.Loading,
         )
-
-
-    /*val currentWeatherState: StateFlow<CurrentWeatherUiState> = flow {
-        emit(CurrentWeatherUiState.Loading)
-        val result = weatherRepository.getCurrentWeather()
-
-        val state = result.fold(
-            onSuccess = { weather -> CurrentWeatherUiState.Success(weather) },
-            onFailure = { _ -> CurrentWeatherUiState.Error },
-        )
-        emit(state)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-        initialValue = CurrentWeatherUiState.Loading,
-    )*/
 
     private val _endWeatherState = MutableStateFlow<EndWeatherUiState>(EndWeatherUiState.Idle)
     val endWeatherState: StateFlow<EndWeatherUiState> = _endWeatherState.asStateFlow()
@@ -124,45 +108,19 @@ class TimerViewModel @Inject constructor(
             )
         }
 
-        initTimer()
+        startCountdown(remainingSeconds)
         loadEndWeather(remainingSeconds)
     }
 
-    private fun initTimer() {
+    private fun startCountdown(initialSeconds: Int) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            while (_uiState.value.remainingSeconds > 0) {
-                val initialRemainingMillis =
-                    _uiState.value.remainingSeconds * ONE_SECOND_TICK_MILLIS
-                val endTimeElapsedRealtime = timeProvider.elapsedRealtime() + initialRemainingMillis
-
-                while (true) {
-                    val remainingMillis = endTimeElapsedRealtime - timeProvider.elapsedRealtime()
-                    if (remainingMillis <= 0L) {
-                        _uiState.update { it.copy(remainingSeconds = 0) }
-                        break
-                    }
-
-                    val remainingSeconds =
-                        ((remainingMillis + 999L) / ONE_SECOND_TICK_MILLIS).toInt()
-
-                    _uiState.update { state ->
-                        if (state.remainingSeconds != remainingSeconds) {
-                            state.copy(remainingSeconds = remainingSeconds)
-                        } else {
-                            state
-                        }
-                    }
-
-                    val delayMillis = (remainingMillis % ONE_SECOND_TICK_MILLIS).let {
-                        if (it == 0L) ONE_SECOND_TICK_MILLIS else it
-                    }.coerceAtMost(200L)
-
-                    delay(delayMillis.milliseconds)
+            runCountdownUseCase(initialSeconds).collect { remaining ->
+                _uiState.update { it.copy(remainingSeconds = remaining) }
+                if (remaining == 0) {
+                    onTimerFinished()
                 }
             }
-
-            onTimerFinished()
         }
     }
 
@@ -172,7 +130,6 @@ class TimerViewModel @Inject constructor(
 
     fun retryLoadEndWeather() {
         val remainingSeconds = _uiState.value.remainingSeconds
-        
         if (_uiState.value.isRunning && remainingSeconds > 0) {
             loadEndWeather(remainingSeconds)
         }
@@ -184,7 +141,7 @@ class TimerViewModel @Inject constructor(
             _endWeatherState.value = EndWeatherUiState.Loading
 
             val endTime =
-                timeProvider.currentTimeMillis() + remainingSeconds * ONE_SECOND_TICK_MILLIS
+                timeProvider.currentTimeMillis() + remainingSeconds * MILLIS_IN_SECOND
             val result = weatherRepository.getForecast(endTime)
 
             _endWeatherState.value = result.fold(
@@ -194,7 +151,7 @@ class TimerViewModel @Inject constructor(
         }
     }
 
-    fun onStop() {
+    fun onPause() {
         if (!_uiState.value.isRunning) return
 
         timerJob?.cancel()
@@ -214,13 +171,11 @@ class TimerViewModel @Inject constructor(
         val plannedSeconds = state.selectedDurationMinutes * SECONDS_IN_MINUTE
         val elapsedSeconds = plannedSeconds - state.remainingSeconds
 
-        if (elapsedSeconds >= MIN_SESSION_DURATION_SECONDS) {
-            saveSession(
-                isCompleted = false,
-                durationSeconds = elapsedSeconds,
-                endWeather = (currentWeatherState.value as? CurrentWeatherUiState.Success)?.weather
-            )
-        }
+        saveSession(
+            isCompleted = false,
+            durationSeconds = elapsedSeconds,
+            endWeather = (currentWeatherState.value as? CurrentWeatherUiState.Success)?.weather,
+        )
         resetToIdle()
     }
 
@@ -228,7 +183,7 @@ class TimerViewModel @Inject constructor(
         saveSession(
             isCompleted = true,
             durationSeconds = _uiState.value.selectedDurationMinutes * SECONDS_IN_MINUTE,
-            endWeather = (_endWeatherState.value as? EndWeatherUiState.Success)?.weather
+            endWeather = (_endWeatherState.value as? EndWeatherUiState.Success)?.weather,
         )
         resetToIdle()
     }
@@ -236,20 +191,19 @@ class TimerViewModel @Inject constructor(
     private fun saveSession(
         isCompleted: Boolean,
         durationSeconds: Int,
-        endWeather: WeatherSnapshot?
+        endWeather: WeatherSnapshot?,
     ) {
-        val session = StudySession(
-            startedAtMillis = sessionStartedAtMillis,
-            durationSeconds = durationSeconds,
-            isCompleted = isCompleted,
-            startWeather = startWeatherSnapshot,
-            endWeather = endWeather
-        )
+        val startedAt = sessionStartedAtMillis
+        val startWeather = startWeatherSnapshot
 
         viewModelScope.launch {
-            runCatching {
-                sessionRepository.saveSession(session)
-            }
+            saveStudySessionUseCase(
+                startedAtMillis = startedAt,
+                durationSeconds = durationSeconds,
+                isCompleted = isCompleted,
+                startWeather = startWeather,
+                endWeather = endWeather,
+            )
         }
     }
 
@@ -258,7 +212,7 @@ class TimerViewModel @Inject constructor(
         val currentDuration = _uiState.value.selectedDurationMinutes
         _uiState.value = TimerUiState(
             selectedDurationMinutes = currentDuration,
-            remainingSeconds = currentDuration * SECONDS_IN_MINUTE
+            remainingSeconds = currentDuration * SECONDS_IN_MINUTE,
         )
     }
 
@@ -275,8 +229,7 @@ class TimerViewModel @Inject constructor(
     private companion object {
         val DURATIONS_MINUTES = listOf(25, 50, 90)
         const val SECONDS_IN_MINUTE = 60
-        const val ONE_SECOND_TICK_MILLIS = 1000L
+        const val MILLIS_IN_SECOND = 1000L
         const val STOP_TIMEOUT_MILLIS = 5000L
-        const val MIN_SESSION_DURATION_SECONDS = 5
     }
 }
